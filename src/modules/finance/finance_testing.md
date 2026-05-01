@@ -5,8 +5,8 @@ This document provides a comprehensive guide for testing the finance and disburs
 All endpoints in this module require administrative privileges. You must include a valid Admin JWT token in the `Authorization` header for every request.
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/finance`
-*(Default: `http://localhost:5000/api/v1/finance`)*
+`{{BACKEND_URL}}/api/finance`
+*(Default: `http://localhost:5000/api/finance`)*
 
 ## Authentication Requirement
 **Headers:**
@@ -104,7 +104,7 @@ Moves status from `PENDING` to `REJECTED`.
 
 ### Create Disbursement
 ```bash
-curl -X POST http://localhost:5000/api/v1/finance \
+curl -X POST http://localhost:5000/api/finance \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN" \
      -H "Content-Type: application/json" \
      -d '{
@@ -116,7 +116,7 @@ curl -X POST http://localhost:5000/api/v1/finance \
 
 ### Approve Disbursement
 ```bash
-curl -X PUT http://localhost:5000/api/v1/finance/DISBURSEMENT_ID/approve \
+curl -X PUT http://localhost:5000/api/finance/DISBURSEMENT_ID/approve \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN"
 ```
 

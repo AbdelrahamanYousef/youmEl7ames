@@ -3,15 +3,15 @@
 This document provides a comprehensive guide for testing the authentication module of the Nour Backend.
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/auth`
-*(Default: `http://localhost:5000/api/v1/auth`)*
+`{{BACKEND_URL}}/api/auth`
+*(Default: `http://localhost:5000/api/auth`)*
 
 ---
 
 ## 1. Admin Login
 Allows administrators to log in using their email and password.
 
-- **Endpoint:** `POST http://localhost:5000/api/v1/auth/admin/login`
+- **Endpoint:** `POST http://localhost:5000/api/auth/admin/login`
 - **Body (JSON):**
 ```json
 {
@@ -169,14 +169,14 @@ Invalidates the current session (frontend should clear the tokens).
 
 ### Admin Login
 ```bash
-curl -X POST http://localhost:5000/api/v1/auth/admin/login \
+curl -X POST http://localhost:5000/api/auth/admin/login \
      -H "Content-Type: application/json" \
      -d '{"email":"admin@nour.org", "password":"admin123"}'
 ```
 
 ### Get Me (Requires Token)
 ```bash
-curl -X GET http://localhost:5000/api/v1/auth/me \
+curl -X GET http://localhost:5000/api/auth/me \
      -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 

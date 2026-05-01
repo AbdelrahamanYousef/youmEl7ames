@@ -5,8 +5,8 @@ This document provides a comprehensive guide for testing the projects module of 
 Projects are specific funding goals nested under Programs (e.g., "Sponsor 100 Orphans in Cairo" under the "Orphan Care" program). Read operations are public, while write operations require admin privileges.
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/projects`
-*(Default: `http://localhost:5000/api/v1/projects`)*
+`{{BACKEND_URL}}/api/projects`
+*(Default: `http://localhost:5000/api/projects`)*
 
 ---
 

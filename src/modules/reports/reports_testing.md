@@ -5,8 +5,8 @@ This document provides a comprehensive guide for testing the reports module of t
 This module allows administrators to view high-level quick statistics and generate downloadable reports for various system entities (Donations, Beneficiaries, Projects, Finance). All endpoints require administrative privileges.
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/reports`
-*(Default: `http://localhost:5000/api/v1/reports`)*
+`{{BACKEND_URL}}/api/reports`
+*(Default: `http://localhost:5000/api/reports`)*
 
 ## Authentication Requirement
 **Headers:**
@@ -101,7 +101,7 @@ Triggers the generation of a new report. Depending on the system's asynchronous 
 
 ### Generate Report
 ```bash
-curl -X POST http://localhost:5000/api/v1/reports \
+curl -X POST http://localhost:5000/api/reports \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN" \
      -H "Content-Type: application/json" \
      -d '{

@@ -5,15 +5,15 @@ This document provides a comprehensive guide for testing the Admin Dashboard mod
 All endpoints in this module require administrative privileges. You must include a valid Admin JWT token in the `Authorization` header for every request.
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/dashboard`
-*(Default: `http://localhost:5000/api/v1/dashboard`)*
+`{{BACKEND_URL}}/api/dashboard`
+*(Default: `http://localhost:5000/api/dashboard`)*
 
 ## Authentication Requirement
 **Headers:**
 ```http
 Authorization: Bearer <ADMIN_ACCESS_TOKEN>
 ```
-*(You must obtain an admin token via the `/api/v1/auth/admin/login` endpoint)*
+*(You must obtain an admin token via the `/api/auth/admin/login` endpoint)*
 
 ---
 
@@ -103,13 +103,13 @@ Retrieves a feed of recent system activity (e.g., new registrations, new large d
 
 ### Get Dashboard Stats
 ```bash
-curl -X GET http://localhost:5000/api/v1/dashboard/stats \
+curl -X GET http://localhost:5000/api/dashboard/stats \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN"
 ```
 
 ### Get Recent Donations
 ```bash
-curl -X GET http://localhost:5000/api/v1/dashboard/recent-donations \
+curl -X GET http://localhost:5000/api/dashboard/recent-donations \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN"
 ```
 

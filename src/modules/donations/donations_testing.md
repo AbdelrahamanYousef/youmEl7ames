@@ -5,8 +5,8 @@ This document provides a comprehensive guide for testing the donations module of
 This module contains public endpoints for retrieving reference data (types, methods) used by the frontend checkout form, and protected admin endpoints for managing donations.
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/donations`
-*(Default: `http://localhost:5000/api/v1/donations`)*
+`{{BACKEND_URL}}/api/donations`
+*(Default: `http://localhost:5000/api/donations`)*
 
 ---
 
@@ -79,18 +79,18 @@ Processes a refund for a previously successful donation.
 
 ### Get Payment Methods (Public)
 ```bash
-curl -X GET http://localhost:5000/api/v1/donations/payment-methods
+curl -X GET http://localhost:5000/api/donations/payment-methods
 ```
 
 ### List Donations (Admin)
 ```bash
-curl -X GET http://localhost:5000/api/v1/donations \
+curl -X GET http://localhost:5000/api/donations \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN"
 ```
 
 ### Process Refund (Admin)
 ```bash
-curl -X POST http://localhost:5000/api/v1/donations/DONATION_ID/refund \
+curl -X POST http://localhost:5000/api/donations/DONATION_ID/refund \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN" \
      -H "Content-Type: application/json" \
      -d '{"reason": "Customer cancellation request"}'

@@ -5,8 +5,8 @@ This document provides a comprehensive guide for testing the volunteers module o
 This module consists of a public endpoint for users to submit volunteer applications, and admin endpoints for reviewing, approving, or rejecting those applications.
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/volunteers`
-*(Default: `http://localhost:5000/api/v1/volunteers`)*
+`{{BACKEND_URL}}/api/volunteers`
+*(Default: `http://localhost:5000/api/volunteers`)*
 
 ---
 
@@ -96,7 +96,7 @@ Rejects a pending volunteer application and optionally records a reason.
 
 ### Apply to Volunteer (Public)
 ```bash
-curl -X POST http://localhost:5000/api/v1/volunteers/apply \
+curl -X POST http://localhost:5000/api/volunteers/apply \
      -H "Content-Type: application/json" \
      -d '{
        "name": "متطوع جديد",
@@ -110,7 +110,7 @@ curl -X POST http://localhost:5000/api/v1/volunteers/apply \
 
 ### Approve Volunteer (Admin)
 ```bash
-curl -X PATCH http://localhost:5000/api/v1/volunteers/APPLICATION_ID/approve \
+curl -X PATCH http://localhost:5000/api/volunteers/APPLICATION_ID/approve \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN"
 ```
 

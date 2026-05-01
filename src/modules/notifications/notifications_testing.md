@@ -5,8 +5,8 @@ This document provides a comprehensive guide for testing the notifications modul
 These endpoints are used by BOTH Donors and Admins. The system determines which notifications to show based on the provided JWT token.
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/notifications`
-*(Default: `http://localhost:5000/api/v1/notifications`)*
+`{{BACKEND_URL}}/api/notifications`
+*(Default: `http://localhost:5000/api/notifications`)*
 
 ## Authentication Requirement
 **Headers:**
@@ -99,13 +99,13 @@ Deletes all notifications from the logged-in user's inbox permanently.
 
 ### List Unread Notifications
 ```bash
-curl -X GET "http://localhost:5000/api/v1/notifications?unreadOnly=true" \
+curl -X GET "http://localhost:5000/api/notifications?unreadOnly=true" \
      -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
 ### Mark All as Read
 ```bash
-curl -X PUT http://localhost:5000/api/v1/notifications/read-all \
+curl -X PUT http://localhost:5000/api/notifications/read-all \
      -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 

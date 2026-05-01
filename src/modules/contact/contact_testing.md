@@ -5,8 +5,8 @@ This document provides a comprehensive guide for testing the contact messages mo
 Some endpoints are public (for users submitting messages), while others require administrative privileges (for viewing and managing messages).
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/contact`
-*(Default: `http://localhost:5000/api/v1/contact`)*
+`{{BACKEND_URL}}/api/contact`
+*(Default: `http://localhost:5000/api/contact`)*
 
 ---
 
@@ -103,7 +103,7 @@ Updates the status of a specific contact message (e.g., marking it as resolved).
 
 ### Submit Message (Public)
 ```bash
-curl -X POST http://localhost:5000/api/v1/contact \
+curl -X POST http://localhost:5000/api/contact \
      -H "Content-Type: application/json" \
      -d '{
        "name": "مستخدم تجريبي",
@@ -117,13 +117,13 @@ curl -X POST http://localhost:5000/api/v1/contact \
 
 ### List Messages (Admin)
 ```bash
-curl -X GET http://localhost:5000/api/v1/contact \
+curl -X GET http://localhost:5000/api/contact \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN"
 ```
 
 ### Mark Message as Resolved (Admin)
 ```bash
-curl -X PATCH http://localhost:5000/api/v1/contact/MESSAGE_ID/status \
+curl -X PATCH http://localhost:5000/api/contact/MESSAGE_ID/status \
      -H "Content-Type: application/json" \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN" \
      -d '{"status": "RESOLVED"}'

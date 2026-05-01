@@ -5,8 +5,8 @@ This document provides a comprehensive guide for testing the organization settin
 This module manages global configuration for the charity organization (e.g., charity name, contact info, notification preferences). Because there is only one organization, settings are managed as a singleton object. All endpoints require administrative privileges.
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/settings`
-*(Default: `http://localhost:5000/api/v1/settings`)*
+`{{BACKEND_URL}}/api/settings`
+*(Default: `http://localhost:5000/api/settings`)*
 
 ## Authentication Requirement
 **Headers:**
@@ -60,13 +60,13 @@ Updates the organization settings. Any field omitted from the payload will retai
 
 ### Get Settings
 ```bash
-curl -X GET http://localhost:5000/api/v1/settings \
+curl -X GET http://localhost:5000/api/settings \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN"
 ```
 
 ### Update Settings
 ```bash
-curl -X PUT http://localhost:5000/api/v1/settings \
+curl -X PUT http://localhost:5000/api/settings \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN" \
      -H "Content-Type: application/json" \
      -d '{"name": "جمعية النور والأمل", "currency": "USD"}'

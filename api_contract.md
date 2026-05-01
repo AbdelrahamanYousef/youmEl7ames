@@ -130,6 +130,15 @@ The page also supports filtering by: project, status, date range (today/week/mon
 **✅ 200:** Single donation + nested `project` object `{ id, title, titleEn }`.  
 **❌ 404:** `{ "message": "التبرع غير موجود" }`
 
+### 2.2.1 `GET /donations/stats`
+**Auth:** Bearer (ADMIN)
+**Logic:** Returns summary statistics for all donations.
+
+### 2.2.2 `POST /donations/:id/refund`
+**Auth:** Bearer (ADMIN)
+**Body:** `{ "reason": "string" }`
+**Logic:** Initiates a refund for a donation.
+
 ---
 
 ### 2.3 `POST /donations`
@@ -183,6 +192,20 @@ IDs: `card`, `vodafone`, `insta`, `fawry`, `bank` — **All simulated, no real i
 
 ### 2.6 `GET /donations/amounts`
 **Auth:** Public | **Response:** `[50, 100, 200, 500, 1000, 5000]`
+
+---
+
+## 2A. Payments (Simulated)
+
+### 2A.1 `POST /payments/intents`
+**Auth:** Optional
+**Body:** `{ "amount": number, "paymentMethod": "CARD|...", "type": "SADAQAH|...", ... }`
+**Logic:** Creates a payment intent (pending state).
+
+### 2A.2 `POST /payments/:id/confirm`
+**Auth:** Optional
+**Body:** `{ "status": "SUCCESS|FAILED" }` (optional)
+**Logic:** Simulates payment gateway confirmation.
 
 ---
 
@@ -567,16 +590,20 @@ Filterable by tabs: all / active / pending / inactive. Supports text search by n
 ### 11.1 `GET /settings` & `PUT /settings`
 Organization info: name, email, phone, address, language, timezone, currency.
 
-### 11.2 `GET /settings/users`
+### 11.2 `PUT /settings/notifications`
+**Body:** `{ "newDonation": true, "disbursementRequest": true, "newBeneficiary": false, "weeklyReport": true }`
+
+---
+
+## 11A. Users (Admin Only)
+
+### 11A.1 `GET /users`
 ```json
-[{ "id": 1, "name": "", "email": "", "role": "مدير|محاسب|منسق برامج|موظف", "status": "active|inactive" }]
+[{ "id": 1, "name": "", "email": "", "role": "USER|ADMIN", "status": "ACTIVE|INACTIVE" }]
 ```
 
-### 11.3 `POST /settings/users` | `PUT /settings/users/:id` | `DELETE /settings/users/:id`
+### 11A.2 `POST /users` | `PUT /users/:id` | `DELETE /users/:id`
 Admin user CRUD.
-
-### 11.4 `PUT /settings/notifications`
-**Body:** `{ "newDonation": true, "disbursementRequest": true, "newBeneficiary": false, "weeklyReport": true }`
 
 ---
 
@@ -600,12 +627,20 @@ Admin user CRUD.
 
 ---
 
-## 13. Updates (Public)
+## 13. Audit & Reconciliation (Admin Only)
 
-### 13.1 `GET /updates`
-```json
-[{ "id": 1, "projectId": 2, "title": "", "titleEn": "", "date": "YYYY-MM-DD", "icon": "fa-solid fa-truck-medical" }]
-```
+### 13.1 `GET /audit-logs`
+**Auth:** Bearer (ADMIN)
+**Logic:** Returns system audit logs for administrative tracking.
+
+### 13.2 `POST /reconciliation`
+**Auth:** Bearer (ADMIN)
+**Body:** `{ "periodStart": "YYYY-MM-DD", "periodEnd": "YYYY-MM-DD" }`
+**Logic:** Generates a new reconciliation report.
+
+### 13.3 `GET /reconciliation`
+**Auth:** Bearer (ADMIN)
+**Logic:** Lists all reconciliation records.
 
 ---
 

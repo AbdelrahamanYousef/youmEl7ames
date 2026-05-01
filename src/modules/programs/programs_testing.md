@@ -5,8 +5,8 @@ This document provides a comprehensive guide for testing the programs module of 
 Programs represent the high-level charitable initiatives (e.g., "Orphan Care", "Medical Convoys"). Read operations are public, while write operations require admin privileges.
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/programs`
-*(Default: `http://localhost:5000/api/v1/programs`)*
+`{{BACKEND_URL}}/api/programs`
+*(Default: `http://localhost:5000/api/programs`)*
 
 ---
 

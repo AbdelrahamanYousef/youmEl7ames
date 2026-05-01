@@ -5,15 +5,15 @@ This document provides a comprehensive guide for testing the user account and pr
 All endpoints in this module require the user to be authenticated. You must include a valid JWT token in the `Authorization` header for every request.
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/account`
-*(Default: `http://localhost:5000/api/v1/account`)*
+`{{BACKEND_URL}}/api/donor`
+*(Default: `http://localhost:5000/api/donor`)*
 
 ## Authentication Requirement
 **Headers:**
 ```http
 Authorization: Bearer <YOUR_ACCESS_TOKEN>
 ```
-*(You can get this token by logging in via the `/api/v1/auth/verify-otp` or `/api/v1/auth/admin/login` endpoints)*
+*(You can get this token by logging in via the `/api/auth/verify-otp` or `/api/auth/admin/login` endpoints)*
 
 ---
 
@@ -122,13 +122,13 @@ Retrieves the aggregated donation statistics for the currently authenticated use
 
 ### Get Profile
 ```bash
-curl -X GET http://localhost:5000/api/v1/account/profile \
+curl -X GET http://localhost:5000/api/donor/profile \
      -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
 ### Update Profile
 ```bash
-curl -X PUT http://localhost:5000/api/v1/account/profile \
+curl -X PUT http://localhost:5000/api/donor/profile \
      -H "Content-Type: application/json" \
      -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
      -d '{"name": "محمد علي", "email": "donor@example.com"}'
@@ -136,13 +136,13 @@ curl -X PUT http://localhost:5000/api/v1/account/profile \
 
 ### Get Donations History
 ```bash
-curl -X GET "http://localhost:5000/api/v1/account/donations?page=1&limit=5" \
+curl -X GET "http://localhost:5000/api/donor/donations?page=1&limit=5" \
      -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
 ### Get Donation Stats
 ```bash
-curl -X GET http://localhost:5000/api/v1/account/stats \
+curl -X GET http://localhost:5000/api/donor/stats \
      -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 

@@ -5,15 +5,15 @@ This document provides a comprehensive guide for testing the beneficiaries modul
 All endpoints in this module require administrative privileges. You must include a valid Admin JWT token in the `Authorization` header for every request.
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/beneficiaries`
-*(Default: `http://localhost:5000/api/v1/beneficiaries`)*
+`{{BACKEND_URL}}/api/beneficiaries`
+*(Default: `http://localhost:5000/api/beneficiaries`)*
 
 ## Authentication Requirement
 **Headers:**
 ```http
 Authorization: Bearer <ADMIN_ACCESS_TOKEN>
 ```
-*(You must obtain an admin token via the `/api/v1/auth/admin/login` endpoint)*
+*(You must obtain an admin token via the `/api/auth/admin/login` endpoint)*
 
 ---
 
@@ -152,19 +152,19 @@ Deletes a beneficiary.
 
 ### Get Stats
 ```bash
-curl -X GET http://localhost:5000/api/v1/beneficiaries/stats \
+curl -X GET http://localhost:5000/api/beneficiaries/stats \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN"
 ```
 
 ### List Beneficiaries
 ```bash
-curl -X GET http://localhost:5000/api/v1/beneficiaries \
+curl -X GET http://localhost:5000/api/beneficiaries \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN"
 ```
 
 ### Create Beneficiary
 ```bash
-curl -X POST http://localhost:5000/api/v1/beneficiaries \
+curl -X POST http://localhost:5000/api/beneficiaries \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN" \
      -H "Content-Type: application/json" \
      -d '{"name": "مستفيد تجريبي", "type": "INDIVIDUAL", "phone": "01000000000"}'

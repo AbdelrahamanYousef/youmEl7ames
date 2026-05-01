@@ -5,8 +5,8 @@ This document provides a comprehensive guide for testing the users module of the
 This module allows administrators to manage all users (Donors and other Admins) registered in the system. All endpoints require administrative privileges.
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/users`
-*(Default: `http://localhost:5000/api/v1/users`)*
+`{{BACKEND_URL}}/api/users`
+*(Default: `http://localhost:5000/api/users`)*
 
 ## Authentication Requirement
 **Headers:**
@@ -111,7 +111,7 @@ Soft-deletes a user. Note: You cannot delete the user account you are currently 
 
 ### Create User
 ```bash
-curl -X POST http://localhost:5000/api/v1/users \
+curl -X POST http://localhost:5000/api/users \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN" \
      -H "Content-Type: application/json" \
      -d '{
@@ -124,7 +124,7 @@ curl -X POST http://localhost:5000/api/v1/users \
 
 ### List Users
 ```bash
-curl -X GET http://localhost:5000/api/v1/users \
+curl -X GET http://localhost:5000/api/users \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN"
 ```
 

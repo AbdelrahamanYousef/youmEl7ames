@@ -3,15 +3,15 @@
 This document provides a comprehensive guide for testing the audit module of the Nour Backend. The audit logs track system activities and require administrative privileges to access.
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/audit-logs`
-*(Default: `http://localhost:5000/api/v1/audit-logs`)*
+`{{BACKEND_URL}}/api/audit-logs`
+*(Default: `http://localhost:5000/api/audit-logs`)*
 
 ## Authentication Requirement
 **Headers:**
 ```http
 Authorization: Bearer <ADMIN_ACCESS_TOKEN>
 ```
-*(You must obtain an admin token via the `/api/v1/auth/admin/login` endpoint)*
+*(You must obtain an admin token via the `/api/auth/admin/login` endpoint)*
 
 ---
 
@@ -63,7 +63,7 @@ Retrieves a paginated list of system audit logs. Can be filtered using query par
 
 ### List Audit Logs
 ```bash
-curl -X GET "http://localhost:5000/api/v1/audit-logs?page=1&limit=5" \
+curl -X GET "http://localhost:5000/api/audit-logs?page=1&limit=5" \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN"
 ```
 

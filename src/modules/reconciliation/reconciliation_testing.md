@@ -5,8 +5,8 @@ This document provides a comprehensive guide for testing the payment reconciliat
 Reconciliation helps administrators match the system's recorded successful donations against actual bank/gateway payouts for a specific period. All endpoints require administrative privileges.
 
 ## Base URL
-`{{BACKEND_URL}}/api/v1/reconciliation`
-*(Default: `http://localhost:5000/api/v1/reconciliation`)*
+`{{BACKEND_URL}}/api/reconciliation`
+*(Default: `http://localhost:5000/api/reconciliation`)*
 
 ## Authentication Requirement
 **Headers:**
@@ -67,7 +67,7 @@ Retrieves a list of all historically generated reconciliation reports.
 
 ### Generate Reconciliation
 ```bash
-curl -X POST http://localhost:5000/api/v1/reconciliation \
+curl -X POST http://localhost:5000/api/reconciliation \
      -H "Authorization: Bearer ADMIN_ACCESS_TOKEN" \
      -H "Content-Type: application/json" \
      -d '{"periodStart": "2024-01-01", "periodEnd": "2024-01-31"}'
