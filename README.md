@@ -14,6 +14,7 @@
 ## Quick Start
 
 ### Prerequisites
+
 - Node.js 18+
 - PostgreSQL (running on `localhost:5432` or specified in `.env`)
 
@@ -38,6 +39,7 @@ npm run dev
 ```
 
 ### Default Credentials
+
 - **Admin**: `admin@nour.org` / `admin123`
 - **Donor**: phone `01012345678` / OTP `123456`
 
