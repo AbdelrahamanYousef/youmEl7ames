@@ -8,6 +8,40 @@ async function adminLogin(req, res, next) {
     } catch (e) { next(e); }
 }
 
+async function register(req, res, next) {
+    try {
+        const result = await service.register(req.body.email, req.body.password, req.body.name);
+        res.status(201).json(result);
+    } catch (e) { next(e); }
+}
+
+async function verifyEmail(req, res, next) {
+    try {
+        const token = req.headers.authorization?.replace('Bearer ', '');
+        if (!token) return res.status(401).json({ error: 'Authentication required' });
+        const decoded = verifyToken(token);
+        const result = await service.verifyEmail(decoded.id, req.body.otp);
+        res.json(result);
+    } catch (e) { next(e); }
+}
+
+async function resendVerification(req, res, next) {
+    try {
+        const token = req.headers.authorization?.replace('Bearer ', '');
+        if (!token) return res.status(401).json({ error: 'Authentication required' });
+        const decoded = verifyToken(token);
+        const result = await service.resendVerification(decoded.id);
+        res.json(result);
+    } catch (e) { next(e); }
+}
+
+async function login(req, res, next) {
+    try {
+        const result = await service.login(req.body.email, req.body.password);
+        res.json(result);
+    } catch (e) { next(e); }
+}
+
 async function sendOtp(req, res, next) {
     try { res.json(await service.sendOtp(req.body.phone)); } catch (e) { next(e); }
 }
@@ -19,7 +53,7 @@ async function verifyOtp(req, res, next) {
     } catch (e) { next(e); }
 }
 
-async function register(req, res, next) {
+async function registerDonorProfile(req, res, next) {
     try {
         const result = await service.registerUser(req.user.id, req.body);
         res.json(result);
@@ -48,4 +82,8 @@ async function logout(req, res) {
     res.json({ success: true, message: 'Logged out' });
 }
 
-module.exports = { adminLogin, sendOtp, verifyOtp, register, me, refresh, logout };
+module.exports = {
+    adminLogin, register, verifyEmail, resendVerification, login,
+    sendOtp, verifyOtp, registerDonorProfile,
+    me, refresh, logout,
+};

@@ -6,7 +6,7 @@ const { z } = require('zod');
 
 const router = Router();
 
-// Admin login
+// ── Admin login ──────────────────────────────────
 router.post('/admin/login', validate({
     body: z.object({
         email: z.string().email(),
@@ -14,7 +14,29 @@ router.post('/admin/login', validate({
     }),
 }), controller.adminLogin);
 
-// Donor OTP flow
+// ── Email + Password registration ────────────────
+router.post('/register', validate({
+    body: z.object({
+        email: z.string().email(),
+        password: z.string().min(6),
+        name: z.string().min(2),
+    }),
+}), controller.register);
+
+// ── Email + Password login (donors & admins) ─────
+router.post('/login', validate({
+    body: z.object({
+        email: z.string().email(),
+        password: z.string().min(1),
+    }),
+}), controller.login);
+
+// ── Email verification ───────────────────────────
+router.post('/verify-email', controller.verifyEmail);
+
+router.post('/resend-verification', controller.resendVerification);
+
+// ── Legacy phone OTP flow (kept for backward compat) ──
 router.post('/donor/login', validate({
     body: z.object({ phone: z.string().min(10).max(15) }),
 }), controller.sendOtp);
@@ -26,24 +48,21 @@ router.post('/donor/verify-otp', validate({
     }),
 }), controller.verifyOtp);
 
-// Complete donor registration (requires auth)
 router.post('/donor/register', authUser, validate({
     body: z.object({
         name: z.string().min(3),
         nameEn: z.string().optional(),
         email: z.string().email().optional(),
     }),
-}), controller.register);
+}), controller.registerDonorProfile);
 
-// Get current user
+// ── Common ───────────────────────────────────────
 router.get('/me', controller.me);
 
-// Refresh token
 router.post('/refresh', validate({
     body: z.object({ refreshToken: z.string().min(1) }),
 }), controller.refresh);
 
-// Logout
 router.post('/logout', controller.logout);
 
 module.exports = router;

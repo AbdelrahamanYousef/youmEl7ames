@@ -24,6 +24,7 @@ const userRoutes = require('./modules/users/users.routes');
 const accountRoutes = require('./modules/account/account.routes');
 const auditRoutes = require('./modules/audit/audit.routes');
 const reconciliationRoutes = require('./modules/reconciliation/reconciliation.routes');
+const uploadRoutes = require('./modules/upload/upload.routes');
 
 const app = express();
 
@@ -57,6 +58,7 @@ api.use('/users', userRoutes);
 api.use('/donor', accountRoutes);
 api.use('/audit-logs', auditRoutes);
 api.use('/reconciliation', reconciliationRoutes);
+api.use('/upload', uploadRoutes);
 
 app.use('/api', api);
 

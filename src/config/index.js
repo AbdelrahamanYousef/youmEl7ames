@@ -15,4 +15,11 @@ module.exports = {
         maxSize: parseInt(process.env.MAX_FILE_SIZE) || 5 * 1024 * 1024,
     },
     frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
+    smtp: {
+        host: process.env.SMTP_HOST || 'smtp.gmail.com',
+        port: parseInt(process.env.SMTP_PORT) || 587,
+        user: process.env.SMTP_USER || '',
+        pass: process.env.SMTP_PASS || '',
+    },
+    emailFrom: process.env.EMAIL_FROM || 'Nour Charity <noreply@nour-charity.org>',
 };

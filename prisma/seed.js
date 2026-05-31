@@ -4,124 +4,120 @@ const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
 
 async function main() {
-    console.log('🌱 Seeding database...');
+    console.log('Seeding database...');
 
-    // ─── Admin Users ──────────────────────────────────
+    // Clean existing data
+    await prisma.auditLog.deleteMany();
+    await prisma.reconciliation.deleteMany();
+    await prisma.disbursement.deleteMany();
+    await prisma.donation.deleteMany();
+    await prisma.report.deleteMany();
+    await prisma.notification.deleteMany();
+    await prisma.volunteerApplication.deleteMany();
+    await prisma.contactMessage.deleteMany();
+    await prisma.project.deleteMany();
+    await prisma.beneficiary.deleteMany();
+    await prisma.program.deleteMany();
+    await prisma.orgSettings.deleteMany();
+    await prisma.user.deleteMany();
+
     const passwordHash = await bcrypt.hash('admin123', 10);
 
-    const admin = await prisma.user.upsert({
-        where: { email: 'admin@nour.org' },
-        update: {},
-        create: {
-            name: 'أحمد محمد',
-            email: 'admin@nour.org',
-            passwordHash,
-            role: 'ADMIN',
-            status: 'ACTIVE',
+    // ── Users ──
+    const admin1 = await prisma.user.create({
+        data: { name: 'محمد أحمد', email: 'admin@nour.org', passwordHash, role: 'ADMIN' },
+    });
+    const admin2 = await prisma.user.create({
+        data: { name: 'سارة حسن', email: 'sara@nour.org', passwordHash, role: 'ADMIN' },
+    });
+    const donor1 = await prisma.user.create({
+        data: {
+            name: 'أحمد محمد', email: 'ahmed@donor.com', phone: '+201012345678',
+            passwordHash: '', role: 'USER',
         },
     });
-    console.log(`✅ Admin user: ${admin.email} / admin123`);
+    console.log('  Created 3 users');
 
-    const admin2 = await prisma.user.upsert({
-        where: { email: 'sara@nour.org' },
-        update: {},
-        create: {
-            name: 'سارة أحمد',
-            email: 'sara@nour.org',
-            passwordHash: await bcrypt.hash('admin123', 10),
-            role: 'ADMIN',
-            status: 'ACTIVE',
-        },
-    });
-
-    // ─── Regular User (donor) ────────────────────────
-    const donor = await prisma.user.upsert({
-        where: { email: 'donor@example.com' },
-        update: {},
-        create: {
-            name: 'محمد علي',
-            email: 'donor@example.com',
-            phone: '01012345678',
-            passwordHash: '', // OTP user, no password
-            role: 'USER',
-            status: 'ACTIVE',
-        },
-    });
-    console.log(`✅ Donor user: phone 01012345678 / OTP: 123456`);
-
-    // ─── Programs ─────────────────────────────────────
+    // ── Programs ──
     const programs = await Promise.all([
-        prisma.program.create({ data: { name: 'رعاية الأيتام', icon: 'fa-solid fa-children', color: '#FF6B6B', description: 'نوفر الرعاية الشاملة للأيتام من تعليم وصحة ومعيشة كريمة', status: 'ACTIVE' } }),
-        prisma.program.create({ data: { name: 'الرعاية الصحية', icon: 'fa-solid fa-heart-pulse', color: '#4ECDC4', description: 'نقدم خدمات طبية مجانية وقوافل علاجية للمناطق المحرومة', status: 'ACTIVE' } }),
-        prisma.program.create({ data: { name: 'التعليم', icon: 'fa-solid fa-graduation-cap', color: '#45B7D1', description: 'ندعم العملية التعليمية وتوفير المنح الدراسية', status: 'ACTIVE' } }),
-        prisma.program.create({ data: { name: 'الإغاثة العاجلة', icon: 'fa-solid fa-truck-medical', color: '#F7DC6F', description: 'نستجيب للأزمات بتوفير المساعدات العاجلة', status: 'ACTIVE' } }),
-        prisma.program.create({ data: { name: 'التنمية المجتمعية', icon: 'fa-solid fa-people-roof', color: '#82E0AA', description: 'تنمية شاملة لتحسين مستوى المعيشة', status: 'ACTIVE' } }),
-        prisma.program.create({ data: { name: 'المواسم والأعياد', icon: 'fa-solid fa-moon', color: '#BB8FCE', description: 'مشاريع موسمية في رمضان والأعياد', status: 'ACTIVE' } }),
+        prisma.program.create({ data: { name: 'كفالة الأيتام', icon: 'fa-solid fa-children', color: '#e74c3c', description: 'برنامج كفالة الأيتام المحتاجين' } }),
+        prisma.program.create({ data: { name: 'الخدمات الصحية', icon: 'fa-solid fa-heart-pulse', color: '#2ecc71', description: 'دعم الخدمات الطبية للمحتاجين' } }),
+        prisma.program.create({ data: { name: 'التعليم', icon: 'fa-solid fa-graduation-cap', color: '#3498db', description: 'دعم التعليم والتعلم' } }),
+        prisma.program.create({ data: { name: 'إغاثة الطوارئ', icon: 'fa-solid fa-truck-medical', color: '#e67e22', description: 'إغاثة عاجلة للمتضررين' } }),
+        prisma.program.create({ data: { name: 'التنمية المستدامة', icon: 'fa-solid fa-seedling', color: '#1abc9c', description: 'مشاريع التنمية المستدامة' } }),
+        prisma.program.create({ data: { name: 'ال(clean) المياه', icon: 'fa-solid fa-droplet', color: '#9b59b6', description: 'توفير المياه النظيفة' } }),
     ]);
-    console.log(`✅ Created ${programs.length} programs`);
+    console.log('  Created 6 programs');
 
-    // ─── Projects ─────────────────────────────────────
+    // ── Projects ──
     const projects = await Promise.all([
-        prisma.project.create({ data: { programId: programs[0].id, title: 'كفالة 100 يتيم', description: 'توفير كفالة شهرية شاملة لـ 100 يتيم', goal: 500000, raised: 320000, donorsCount: 180, location: 'القاهرة', status: 'ACTIVE' } }),
-        prisma.project.create({ data: { programId: programs[1].id, title: 'قافلة طبية - الصعيد', description: 'قوافل طبية مجانية لمحافظات الصعيد', goal: 200000, raised: 150000, donorsCount: 95, location: 'سوهاج', status: 'ACTIVE' } }),
-        prisma.project.create({ data: { programId: programs[2].id, title: 'منح دراسية للمتفوقين', description: 'منح دراسية للطلاب المتفوقين من الأسر المحتاجة', goal: 300000, raised: 180000, donorsCount: 120, location: 'عموم مصر', status: 'ACTIVE' } }),
-        prisma.project.create({ data: { programId: programs[3].id, title: 'إغاثة أهل غزة', description: 'توفير مساعدات غذائية وطبية عاجلة', goal: 1000000, raised: 850000, donorsCount: 500, location: 'غزة', status: 'ACTIVE' } }),
-        prisma.project.create({ data: { programId: programs[3].id, title: 'إغاثة السودان', description: 'مساعدات إنسانية للمتضررين', goal: 500000, raised: 200000, donorsCount: 150, location: 'السودان', status: 'ACTIVE' } }),
-        prisma.project.create({ data: { programId: programs[4].id, title: 'مشروع المياه النظيفة', description: 'حفر آبار وتوفير مياه نظيفة للقرى', goal: 400000, raised: 280000, donorsCount: 200, location: 'المنيا', status: 'ACTIVE' } }),
-        prisma.project.create({ data: { programId: programs[5].id, title: 'كسوة العيد', description: 'توفير ملابس العيد للأطفال المحتاجين', goal: 150000, raised: 150000, donorsCount: 300, location: 'عموم مصر', status: 'COMPLETED' } }),
+        prisma.project.create({ data: { programId: programs[0].id, title: 'كفالة 500 يتيم في الصعيد', description: 'مشروع كفالة أيتام في صعيد مصر', goal: 500000, raised: 320000, donorsCount: 150, featured: true, status: 'ACTIVE', imageUrl: '/images/orphans.jpg' } }),
+        prisma.project.create({ data: { programId: programs[1].id, title: 'إغاثة طبية عاجلة', description: 'دعم المستشفيات بالمعدات الطبية', goal: 300000, raised: 180000, donorsCount: 89, featured: true, status: 'ACTIVE', imageUrl: '/images/medical.jpg' } }),
+        prisma.project.create({ data: { programId: programs[2].id, title: 'بناء مدارس في الريف', description: 'إنشاء مدارس في المناطق النائية', goal: 800000, raised: 450000, donorsCount: 210, featured: true, status: 'ACTIVE', imageUrl: '/images/schools.jpg' } }),
+        prisma.project.create({ data: { programId: programs[3].id, title: 'إغاثة المتضررين', description: 'توفير اللوازم الأساسية للمتضررين', goal: 200000, raised: 190000, donorsCount: 320, featured: false, status: 'ACTIVE', imageUrl: '/images/relief.jpg' } }),
+        prisma.project.create({ data: { programId: programs[4].id, title: 'دعم المشاريع الصغيرة', description: 'تمكين الشباب بمشاريع صغيرة', goal: 400000, raised: 120000, donorsCount: 65, featured: false, status: 'ACTIVE', imageUrl: '/images/projects.jpg' } }),
+        prisma.project.create({ data: { programId: programs[5].id, title: 'حفر 10 آبار ارتوازية', description: 'توفير مياه نظيفة لقرى صحراوية', goal: 250000, raised: 250000, donorsCount: 180, featured: true, status: 'COMPLETED', imageUrl: '/images/water.jpg' } }),
+        prisma.project.create({ data: { programId: programs[1].id, title: 'دعم مراكز غسيل الكلى', description: 'توريد أجهزة غسيل كلى للمستشفيات', goal: 600000, raised: 95000, donorsCount: 42, featured: false, status: 'ACTIVE', imageUrl: '/images/dialysis.jpg' } }),
     ]);
-    console.log(`✅ Created ${projects.length} projects`);
+    console.log('  Created 7 projects');
 
-    // ─── Donations (SUCCESS status) ───────────────────
-    const donationData = [
-        { userId: donor.id, projectId: projects[0].id, amount: 5000, type: 'ORPHAN_SPONSORSHIP', paymentMethod: 'CARD', status: 'SUCCESS', paidAt: new Date(), fullName: 'محمد علي', phone: '01012345678', receiptNumber: 'NUR-001', walletPhone: '01012345678', simulatedPaymentId: 'SIM-SEED-001' },
-        { userId: donor.id, projectId: projects[3].id, amount: 10000, type: 'SADAQAH', paymentMethod: 'VODAFONE_CASH', status: 'SUCCESS', paidAt: new Date(), fullName: 'محمد علي', phone: '01012345678', receiptNumber: 'NUR-002', walletPhone: '01012345678', simulatedPaymentId: 'SIM-SEED-002' },
-        { projectId: projects[1].id, amount: 2000, type: 'SADAQAH', paymentMethod: 'FAWRY', status: 'SUCCESS', paidAt: new Date(), isAnonymous: true, fullName: 'متبرع مجهول', receiptNumber: 'NUR-003', simulatedPaymentId: 'SIM-SEED-003' },
-        { userId: donor.id, projectId: projects[2].id, amount: 500, type: 'ZAKAT', paymentMethod: 'INSTAPAY', status: 'PENDING', fullName: 'محمد علي', phone: '01012345678', receiptNumber: 'NUR-004', simulatedPaymentId: 'SIM-SEED-004' },
-        { projectId: projects[4].id, amount: 1000, type: 'SADAQAH_JARIYAH', paymentMethod: 'BANK_TRANSFER', status: 'SUCCESS', paidAt: new Date(), fullName: 'أحمد خالد', phone: '01098765432', receiptNumber: 'NUR-005', simulatedPaymentId: 'SIM-SEED-005' },
-    ];
+    // ── Donations ──
+    const donationTypes = ['SADAQAH', 'ZAKAT', 'ORPHAN_SPONSORSHIP', 'SADAQAH_JARIYAH', 'GENERAL'];
+    const paymentMethods = ['CARD', 'VODAFONE_CASH', 'INSTAPAY', 'FAWRY', 'BANK_TRANSFER'];
+    const donorNames = ['أحمد محمد', 'فاطمة علي', 'محمود حسن', 'سارة أحمد', 'خالد إبراهيم'];
+    const amounts = [5000, 10000, 2500, 1000, 7500];
 
-    for (const d of donationData) {
-        await prisma.donation.create({ data: d });
+    for (let i = 0; i < 5; i++) {
+        await prisma.donation.create({
+            data: {
+                userId: donor1.id,
+                projectId: projects[i % projects.length].id,
+                amount: amounts[i],
+                type: donationTypes[i],
+                paymentMethod: paymentMethods[i],
+                status: 'SUCCESS',
+                fullName: donorNames[i],
+                receiptNumber: `REC-${Date.now()}-${i}`,
+                paidAt: new Date(),
+            },
+        });
     }
-    console.log(`✅ Created ${donationData.length} donations`);
+    console.log('  Created 5 donations');
 
-    // ─── Beneficiaries ────────────────────────────────
-    const beneficiaries = await Promise.all([
-        prisma.beneficiary.create({ data: { name: 'عائلة محمد أحمد', type: 'FAMILY', phone: '01112223333', nationalId: '29001010123456', governorate: 'القاهرة', programId: programs[0].id, status: 'ACTIVE', monthlyAid: 2500, membersCount: 5 } }),
-        prisma.beneficiary.create({ data: { name: 'فاطمة حسن', type: 'INDIVIDUAL', phone: '01223334444', nationalId: '29501020654321', governorate: 'الجيزة', programId: programs[1].id, status: 'ACTIVE', monthlyAid: 1500 } }),
-        prisma.beneficiary.create({ data: { name: 'عائلة عبد الرحمن', type: 'FAMILY', phone: '01334445555', nationalId: '28801030789012', governorate: 'سوهاج', programId: programs[0].id, status: 'PENDING', monthlyAid: 2000, membersCount: 7 } }),
-    ]);
-    console.log(`✅ Created ${beneficiaries.length} beneficiaries`);
-
-    // ─── Disbursements ────────────────────────────────
-    await prisma.disbursement.create({ data: { beneficiaryId: beneficiaries[0].id, amount: 2500, type: 'دعم شهري', status: 'COMPLETED', approvedById: admin.id } });
-    await prisma.disbursement.create({ data: { beneficiaryId: beneficiaries[1].id, amount: 1500, type: 'علاج طبي', status: 'PENDING' } });
-    await prisma.disbursement.create({ data: { beneficiaryId: beneficiaries[2].id, amount: 2000, type: 'دعم شهري', status: 'APPROVED', approvedById: admin.id } });
-    console.log('✅ Created 3 disbursements');
-
-    // ─── Audit Logs ───────────────────────────────────
-    await prisma.auditLog.createMany({
+    // ── Beneficiaries ──
+    await prisma.beneficiary.createMany({
         data: [
-            { actorId: admin.id, actorRole: 'ADMIN', action: 'SEED_DATABASE', entity: 'System', entityId: 'seed', payload: { seedVersion: '2.0' } },
-            { actorId: donor.id, actorRole: 'USER', action: 'DONATION_CREATED', entity: 'Donation', entityId: 'seed', payload: { amount: 5000 } },
+            { name: 'عائلة محمد حسن', type: 'FAMILY', governorate: 'قنا', membersCount: 5, status: 'ACTIVE', monthlyAid: 1500, programId: programs[0].id },
+            { name: 'عائلة أحمد سعيد', type: 'FAMILY', governorate: 'القاهرة', membersCount: 3, status: 'ACTIVE', monthlyAid: 2000, programId: programs[1].id },
+            { name: 'عائلة فاطمة علي', type: 'FAMILY', governorate: 'المنيا', membersCount: 7, status: 'ACTIVE', monthlyAid: 2500, programId: programs[0].id },
         ],
     });
-    console.log('✅ Created sample audit logs');
+    console.log('  Created 3 beneficiaries');
 
-    // ─── Org Settings ─────────────────────────────────
-    await prisma.orgSettings.upsert({
-        where: { id: 'singleton' },
-        update: {},
-        create: { id: 'singleton' },
+    // ── Org Settings ──
+    await prisma.orgSettings.create({
+        data: {
+            id: 'singleton',
+            name: 'جمعية نور الخيرية',
+            email: 'info@nour-charity.org',
+            phone: '+20 2 1234 5678',
+            address: 'القاهرة، مصر',
+        },
     });
-    console.log('✅ Org settings initialized');
+    console.log('  Created org settings');
 
-    console.log('\n🎉 Seed completed successfully!');
-    console.log('   Admin login: admin@nour.org / admin123');
-    console.log('   Donor login: 01012345678 / OTP: 123456');
+    // ── Audit Logs ──
+    await prisma.auditLog.createMany({
+        data: [
+            { actorId: admin1.id, actorRole: 'ADMIN', action: 'LOGIN', entity: 'User', entityId: admin1.id },
+            { actorId: admin2.id, actorRole: 'ADMIN', action: 'LOGIN', entity: 'User', entityId: admin2.id },
+        ],
+    });
+    console.log('  Created 2 audit logs');
+
+    console.log('Seed complete!');
 }
 
 main()
-    .catch(e => { console.error('❌ Seed failed:', e); process.exit(1); })
-    .finally(() => prisma.$disconnect());
+    .catch((e) => { console.error(e); process.exit(1); })
+    .finally(async () => { await prisma.$disconnect(); });

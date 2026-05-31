@@ -111,6 +111,10 @@ model User {
   status       EntityStatus @default(ACTIVE)
   avatarUrl    String?
 
+  emailVerified       Boolean    @default(false)
+  verificationOtp     String?
+  verificationOtpExpiry DateTime?
+
   approvedDisbursements Disbursement[]         @relation("ApprovedBy")
   generatedReports      Report[]
   notifications         Notification[]
