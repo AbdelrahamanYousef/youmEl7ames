@@ -3,11 +3,34 @@ const controller = require('./auth.controller');
 const { authUser } = require('../../middleware/auth');
 const validate = require('../../middleware/validate');
 const { z } = require('zod');
+const rateLimit = require('express-rate-limit');
+
+// Rate limiters
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 20, // Limit each IP to 20 requests per window
+    message: { error: 'Too many requests from this IP, please try again after 15 minutes' },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 5, // Limit each IP to 5 failed requests per window
+    message: { error: 'Too many login attempts, please try again after 15 minutes' },
+});
+
+const passwordSchema = z.string()
+    .min(8, 'Password must be at least 8 characters long')
+    .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
+    .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
+    .regex(/[0-9]/, 'Password must contain at least one number')
+    .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character');
 
 const router = Router();
 
 // ── Admin login ──────────────────────────────────
-router.post('/admin/login', validate({
+router.post('/admin/login', loginLimiter, validate({
     body: z.object({
         email: z.string().email(),
         password: z.string().min(1),
@@ -15,16 +38,16 @@ router.post('/admin/login', validate({
 }), controller.adminLogin);
 
 // ── Email + Password registration ────────────────
-router.post('/register', validate({
+router.post('/register', authLimiter, validate({
     body: z.object({
         email: z.string().email(),
-        password: z.string().min(6),
+        password: passwordSchema,
         name: z.string().min(2),
     }),
 }), controller.register);
 
 // ── Email + Password login (donors & admins) ─────
-router.post('/login', validate({
+router.post('/login', loginLimiter, validate({
     body: z.object({
         email: z.string().email(),
         password: z.string().min(1),
@@ -32,29 +55,21 @@ router.post('/login', validate({
 }), controller.login);
 
 // ── Email verification ───────────────────────────
-router.post('/verify-email', controller.verifyEmail);
+router.post('/verify-email', authLimiter, controller.verifyEmail);
 
-router.post('/resend-verification', controller.resendVerification);
+router.post('/resend-verification', authLimiter, controller.resendVerification);
 
-// ── Legacy phone OTP flow (kept for backward compat) ──
-router.post('/donor/login', validate({
-    body: z.object({ phone: z.string().min(10).max(15) }),
-}), controller.sendOtp);
+// ── Password Reset Flow ──────────────────────────
+router.post('/forgot-password', authLimiter, validate({
+    body: z.object({ email: z.string().email() })
+}), controller.forgotPassword);
 
-router.post('/donor/verify-otp', validate({
+router.post('/reset-password', authLimiter, validate({
     body: z.object({
-        phone: z.string().min(10).max(15),
-        otp: z.string().length(4),
-    }),
-}), controller.verifyOtp);
-
-router.post('/donor/register', authUser, validate({
-    body: z.object({
-        name: z.string().min(3),
-        nameEn: z.string().optional(),
-        email: z.string().email().optional(),
-    }),
-}), controller.registerDonorProfile);
+        token: z.string().min(10),
+        newPassword: passwordSchema
+    })
+}), controller.resetPassword);
 
 // ── Common ───────────────────────────────────────
 router.get('/me', controller.me);

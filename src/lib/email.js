@@ -112,4 +112,44 @@ async function sendVerificationEmail(email, otp) {
     }
 }
 
-module.exports = { generateOtp, sendVerificationEmail };
+/**
+ * Send password reset email
+ */
+async function sendPasswordResetEmail(email, resetToken) {
+    const subject = 'نور - إعادة تعيين كلمة المرور';
+    const html = `
+        <!DOCTYPE html>
+        <html lang="ar" dir="rtl">
+        <head>
+            <meta charset="UTF-8">
+        </head>
+        <body style="font-family: Arial, sans-serif; text-align: center; padding: 20px;">
+            <h2>إعادة تعيين كلمة المرور</h2>
+            <p>لقد طلبت إعادة تعيين كلمة المرور الخاصة بك. يرجى استخدام الرمز التالي:</p>
+            <div style="background: #f0fdf4; border: 2px dashed #00b16a; border-radius: 12px; padding: 20px; display: inline-block; margin: 20px 0;">
+                <span style="font-size: 24px; font-weight: bold; color: #00b16a;">${resetToken}</span>
+            </div>
+            <p>هذا الرمز صالح لمدة ساعة واحدة.</p>
+            <p>إذا لم تطلب ذلك، يرجى تجاهل هذه الرسالة.</p>
+        </body>
+        </html>
+    `;
+
+    try {
+        const transporter = createTransporter();
+        await transporter.sendMail({
+            from: config.emailFrom,
+            to: email,
+            subject,
+            html,
+        });
+        console.log(`✅ Password reset email sent to ${email}`);
+        return { success: true };
+    } catch (error) {
+        console.error(`❌ Failed to send reset email to ${email}:`, error.message);
+        console.log(`📧 Fallback Reset Token for ${email}: ${resetToken}`);
+        return { success: false, error: error.message };
+    }
+}
+
+module.exports = { generateOtp, sendVerificationEmail, sendPasswordResetEmail };

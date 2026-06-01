@@ -115,18 +115,34 @@ model User {
   verificationOtp     String?
   verificationOtpExpiry DateTime?
 
+  resetPasswordToken       String?
+  resetPasswordTokenExpiry DateTime?
+
   approvedDisbursements Disbursement[]         @relation("ApprovedBy")
   generatedReports      Report[]
   notifications         Notification[]
   donations             Donation[]
   reviewedVolunteers    VolunteerApplication[] @relation("ReviewedBy")
   auditLogs             AuditLog[]
+  refreshTokens         RefreshToken[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
   @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("refresh_tokens")
 }
 
 model Program {
