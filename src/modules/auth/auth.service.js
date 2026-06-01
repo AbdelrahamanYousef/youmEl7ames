@@ -1,9 +1,10 @@
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const prisma = require('../../lib/prisma');
 const { generateToken, generateRefreshToken, verifyRefreshToken } = require('../../lib/jwt');
 const config = require('../../config');
 const ApiError = require('../../shared/ApiError');
-const { generateOtp, sendVerificationEmail } = require('../../lib/email');
+const { generateOtp, sendVerificationEmail, sendPasswordResetEmail } = require('../../lib/email');
 
 /**
  * Register a new user with email + password
@@ -148,9 +149,13 @@ async function login(email, password) {
 
     const payload = { id: user.id, role: user.role };
     const token = generateToken(payload);
+    const refreshToken = generateRefreshToken(payload);
+
+    await saveRefreshToken(user.id, refreshToken);
 
     return {
         token,
+        refreshToken,
         user: buildUserResponse(user),
     };
 }
@@ -177,9 +182,13 @@ async function adminLogin(email, password) {
 
     const payload = { id: user.id, role: user.role };
     const token = generateToken(payload);
+    const refreshToken = generateRefreshToken(payload);
+
+    await saveRefreshToken(user.id, refreshToken);
 
     return {
         token,
+        refreshToken,
         user: {
             email: user.email,
             name: user.name,
@@ -192,92 +201,61 @@ async function adminLogin(email, password) {
 }
 
 /**
- * Send OTP to user phone (legacy — kept for backward compat)
+ * Forgot password
  */
-async function sendOtp(phone) {
-    const user = await prisma.user.findFirst({ where: { phone } });
-    return { message: 'OTP sent', isNewUser: !user };
-}
-
-/**
- * Verify phone OTP and return token (legacy — kept for backward compat)
- */
-async function verifyOtp(phone, otp) {
-    if (otp !== config.demoOtp) {
-        throw ApiError.badRequest('Invalid OTP');
+async function forgotPassword(email) {
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user || user.deletedAt || user.status !== 'ACTIVE') {
+        // Prevent enumeration by returning success regardless
+        return { message: 'If an account with that email exists, a password reset email has been sent.' };
     }
 
-    let user = await prisma.user.findFirst({ where: { phone } });
-    const isNewUser = !user;
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    const resetTokenHash = crypto.createHash('sha256').update(resetToken).digest('hex');
+    const resetTokenExpiry = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
 
-    if (!user) {
-        user = await prisma.user.create({
-            data: {
-                phone,
-                name: phone,
-                email: `${phone}@placeholder.local`,
-                passwordHash: '',
-                role: 'USER',
-            },
-        });
-    }
-
-    const payload = { id: user.id, role: user.role };
-    const token = generateToken(payload);
-
-    const stats = await prisma.donation.aggregate({
-        where: { userId: user.id, status: 'SUCCESS' },
-        _sum: { amount: true },
-        _count: { id: true }
-    });
-
-    return {
-        token,
-        user: {
-            phone: user.phone,
-            name: user.name,
-            nameEn: '',
-            email: user.email.includes('@placeholder.local') ? null : user.email,
-            joinDate: user.createdAt.toISOString().split('T')[0],
-            totalDonations: stats._sum.amount ? Number(stats._sum.amount) : 0,
-            donationCount: stats._count.id,
-            isNew: isNewUser,
-            loggedInAt: new Date().toISOString()
-        }
-    };
-}
-
-/**
- * Complete user registration (legacy — kept for backward compat)
- */
-async function registerUser(userId, data) {
-    const user = await prisma.user.update({
-        where: { id: userId },
+    await prisma.user.update({
+        where: { id: user.id },
         data: {
-            name: data.name,
-            email: data.email || undefined,
+            resetPasswordToken: resetTokenHash,
+            resetPasswordTokenExpiry: resetTokenExpiry,
         },
     });
 
-    const stats = await prisma.donation.aggregate({
-        where: { userId: user.id, status: 'SUCCESS' },
-        _sum: { amount: true },
-        _count: { id: true }
+    await sendPasswordResetEmail(user.email, resetToken);
+
+    return { message: 'If an account with that email exists, a password reset email has been sent.' };
+}
+
+/**
+ * Reset password
+ */
+async function resetPassword(token, newPassword) {
+    const resetTokenHash = crypto.createHash('sha256').update(token).digest('hex');
+
+    const user = await prisma.user.findFirst({
+        where: {
+            resetPasswordToken: resetTokenHash,
+            resetPasswordTokenExpiry: { gt: new Date() },
+        },
     });
 
-    return {
-        user: {
-            phone: user.phone,
-            name: user.name,
-            nameEn: data.nameEn || '',
-            email: user.email.includes('@placeholder.local') ? null : user.email,
-            joinDate: user.createdAt.toISOString().split('T')[0],
-            totalDonations: stats._sum.amount ? Number(stats._sum.amount) : 0,
-            donationCount: stats._count.id,
-            isNew: false,
-            loggedInAt: new Date().toISOString()
-        }
-    };
+    if (!user) {
+        throw ApiError.badRequest('Invalid or expired password reset token');
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+
+    await prisma.user.update({
+        where: { id: user.id },
+        data: {
+            passwordHash,
+            resetPasswordToken: null,
+            resetPasswordTokenExpiry: null,
+        },
+    });
+
+    return { message: 'Password has been successfully reset' };
 }
 
 /**
@@ -291,15 +269,77 @@ async function getCurrentUser(userId) {
 }
 
 /**
- * Refresh token
+ * Refresh token securely
  */
 async function refreshTokens(refreshToken) {
-    const decoded = verifyRefreshToken(refreshToken);
-    const payload = { id: decoded.id, role: decoded.role };
+    // Check if token exists in DB
+    const dbToken = await prisma.refreshToken.findUnique({
+        where: { token: refreshToken },
+        include: { user: true },
+    });
+
+    if (!dbToken) {
+        throw ApiError.unauthorized('Invalid refresh token');
+    }
+
+    if (dbToken.expiresAt < new Date()) {
+        await prisma.refreshToken.delete({ where: { token: refreshToken } });
+        throw ApiError.unauthorized('Refresh token expired');
+    }
+
+    const user = dbToken.user;
+    if (user.deletedAt || user.status !== 'ACTIVE') {
+        throw ApiError.unauthorized('Account is inactive or deleted');
+    }
+
+    // Verify JWT signature
+    try {
+        verifyRefreshToken(refreshToken);
+    } catch (error) {
+        throw ApiError.unauthorized('Invalid refresh token signature');
+    }
+
+    // Delete old token
+    await prisma.refreshToken.delete({ where: { token: refreshToken } });
+
+    // Issue new tokens
+    const payload = { id: user.id, role: user.role };
+    const newToken = generateToken(payload);
+    const newRefreshToken = generateRefreshToken(payload);
+
+    await saveRefreshToken(user.id, newRefreshToken);
+
     return {
-        token: generateToken(payload),
-        refreshToken: generateRefreshToken(payload),
+        token: newToken,
+        refreshToken: newRefreshToken,
     };
+}
+
+/**
+ * Logout
+ */
+async function logout(refreshToken) {
+    if (refreshToken) {
+        await prisma.refreshToken.deleteMany({
+            where: { token: refreshToken },
+        });
+    }
+    return { success: true, message: 'Logged out successfully' };
+}
+
+/**
+ * Save refresh token to DB helper
+ */
+async function saveRefreshToken(userId, token) {
+    // Expire in 30 days
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    await prisma.refreshToken.create({
+        data: {
+            token,
+            userId,
+            expiresAt,
+        },
+    });
 }
 
 /**
@@ -336,6 +376,6 @@ function buildUserResponse(user) {
 
 module.exports = {
     register, verifyEmail, resendVerification, login,
-    adminLogin, sendOtp, verifyOtp, registerUser,
-    getCurrentUser, refreshTokens,
+    adminLogin, getCurrentUser, refreshTokens,
+    forgotPassword, resetPassword, logout
 };

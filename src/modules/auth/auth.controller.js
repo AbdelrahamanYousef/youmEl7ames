@@ -42,20 +42,16 @@ async function login(req, res, next) {
     } catch (e) { next(e); }
 }
 
-async function sendOtp(req, res, next) {
-    try { res.json(await service.sendOtp(req.body.phone)); } catch (e) { next(e); }
-}
-
-async function verifyOtp(req, res, next) {
+async function forgotPassword(req, res, next) {
     try {
-        const result = await service.verifyOtp(req.body.phone, req.body.otp);
+        const result = await service.forgotPassword(req.body.email);
         res.json(result);
     } catch (e) { next(e); }
 }
 
-async function registerDonorProfile(req, res, next) {
+async function resetPassword(req, res, next) {
     try {
-        const result = await service.registerUser(req.user.id, req.body);
+        const result = await service.resetPassword(req.body.token, req.body.newPassword);
         res.json(result);
     } catch (e) { next(e); }
 }
@@ -78,12 +74,15 @@ async function refresh(req, res, next) {
     try { res.json(await service.refreshTokens(req.body.refreshToken)); } catch (e) { next(e); }
 }
 
-async function logout(req, res) {
-    res.json({ success: true, message: 'Logged out' });
+async function logout(req, res, next) {
+    try {
+        const result = await service.logout(req.body.refreshToken);
+        res.json(result);
+    } catch (e) { next(e); }
 }
 
 module.exports = {
     adminLogin, register, verifyEmail, resendVerification, login,
-    sendOtp, verifyOtp, registerDonorProfile,
+    forgotPassword, resetPassword,
     me, refresh, logout,
 };
